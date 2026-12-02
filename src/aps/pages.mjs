@@ -1,0 +1,40 @@
+import { propertyPath, practiceSequence, advisoryPage, firmPage, propertyPage, contactPage} from './editorial.mjs'
+import {properties, propertyCard, propertyDialog, imageSelector} from './collection.mjs'
+const mark = '<svg class="mark" viewBox="0 0 44 46" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.6" stroke-linejoin="miter"><path d="M2 41 22 4l20 37H2Z"/><path d="m9 41 13-24 13 24M16 41l6-11 6 11M8 30h28"/></g></svg>'
+const brand = '<a class="brand" href="/" aria-label="APS Group home">'+mark+'<span>APS <b>GROUP</b></span></a>'
+const label = text => '<span class="eyebrow"><i></i>'+text+'</span>'
+export const descriptions = {
+ home: ['APS Group | Real Estate Advisory in Delhi NCR','An introduction to APS Group, its residential and commercial real estate advisory in Delhi NCR, portfolio preview and enquiry desk.'],
+ portfolio: ['Portfolio Preview | APS Group','Browse three illustrative property concepts, explore their design briefs and discover APS Group’s residential and commercial advisory focus.']
+}
+const destinations=[['The firm','firm'],['Advisory','advisory'],['Portfolio','portfolio'],['Contact','contact']]
+Object.assign(descriptions,{
+ firm:['The Firm & Leadership | APS Group','Meet APS Group, its partners, and the proposed principles behind its Delhi NCR advisory practice.'],
+ advisory:['Residential & Commercial Advisory | APS Group','Explore practical questions for residential and workplace briefs, from light and privacy to arrival and circulation.'],
+ contact:['Contact the Advisory Desk | APS Group','Review provisional APS Group contact details and preview a residential, commercial or general enquiry.']
+})
+for(const p of properties)descriptions[propertyPath(p)]=[p.name+' | APS Group Property Lookbook',p.brief+'. Explore this illustrative '+p.type.toLowerCase()+' brief, architectural details and viewing notes.']
+function header(which){return '<header>'+brand+'<button type="button" class="menu-toggle" aria-expanded="false" aria-controls="nav">Menu</button><nav id="nav" aria-label="Main navigation">'+destinations.map(([name,slug])=>'<a href="/'+slug+'/" '+(which===slug?'aria-current="page"':'')+' class="'+(slug==='contact'?'nav-enquire':'')+'">'+name+'</a>').join('')+'</nav></header>'}
+const footer='<footer>'+brand+'<div class="foot-links">'+destinations.map(([name,slug])=>'<a href="/'+slug+'/">'+name+'</a>').join('')+'</div><p>Powered by Lionvest Realty Pvt. Ltd. and Teravaas Realty.</p><a href="#top">Back to top ↑</a></footer>'
+const studiesNote='Three sample property briefs explore residential and commercial spaces. Each is an illustrative concept for client review.'
+const gallery=properties.map((p,i)=>`<div aria-hidden="true" data-caption="${p.name}" class="gallery-frame${i===0?' is-current':''}"><img src="/images/${p.image}.webp" alt="" decoding="async" fetchpriority="${i===0?'high':'low'}"></div>`).join('')
+const hero='<section class="hero" aria-label="Architectural studies">'+gallery+'<div class="hero-shade"></div><div class="hero-content">'+label('Real estate advisory in Delhi NCR')+'<h1><span class="type-mask"><span>A considered</span></span> <span class="type-mask"><em>perspective.</em></span></h1><p>For residential and commercial property.</p><a class="primary" href="#portfolio">Explore portfolio</a></div><div class="hero-foot"><a href="#portfolio" class="scroll"><span>↓</span> Scroll to discover</a><span class="frame-caption">Poolside villa</span>'+imageSelector()+'<div class="slides"><button type="button" class="playback" aria-label="Pause slideshow">Ⅱ</button><span class="counter">01 <b>/ 03</b></span><button type="button" data-step="-1" aria-label="Previous architectural study">‹</button><button type="button" data-step="1" aria-label="Next architectural study">›</button></div><span class="play-meter" aria-hidden="true"><i></i></span></div></section>'
+const firm='<section id="firm" class="light pad firm"><div>'+label('The firm')+'<h2>Meet APS Group.</h2></div><div class="copy"><p class="lede">Our focus is residential and commercial real estate in Delhi NCR.</p><p>APS Group is powered by Lionvest Realty Pvt. Ltd. and Teravaas Realty.</p><a class="under" href="/firm/">Inside the firm</a></div></section>'
+const philosophy='<section id="philosophy" class="dark pad">'+label('Our philosophy')+'<div class="section-title"><h2>Vision and mission.</h2><small>Proposed principles for review</small></div><div class="principles">'+[['Vision','A sense of place','Consider the setting, surroundings and daily life of each space.'],['Vision','A longer view','Look beyond the immediate decision to how needs may evolve.'],['Mission','Listen first','Begin with the purpose behind a residential or commercial brief.'],['Mission','Bring clarity','Make room for careful questions and considered choices.']].map(([t,h,p],i)=>'<article><span>0'+(i+1)+' / '+t+'</span><h3>'+h+'</h3><p>'+p+'</p></article>').join('')+'</div></section>'
+const portfolio='<section id="portfolio" class="light pad">'+label('The collection')+'<div class="section-title"><h2>Property lookbook.</h2><a class="under" href="/portfolio">Browse portfolio</a></div><p class="intro">'+studiesNote+'</p><div class="cards">'+properties.map(propertyCard).join('')+'</div></section>'
+const leadership='<section id="leadership" class="lead dark"><img loading="lazy" src="/images/detail.webp" alt="Architectural detail study"><div><h2>Leadership</h2><p>Leadership profiles will be introduced here once APS Group supplies the names, biographies and portraits.</p></div></section>'
+const contact='<section class="light pad contact" id="contact"><div>'+label('Contact')+'<h2>Get in touch.</h2><p>Provisional contact details</p><dl>'+[['Sales','sales@apsgroup.com'],['Administration','admin@apsgroup.com'],['General','info@apsgroup.com']].map(([t,e])=>'<div><dt>'+t+'</dt><dd>'+e+'</dd></div>').join('')+'</dl><small>Office address, phone and website domain to be confirmed.<br>Hero headline is proposed for client review.</small></div><form><h3>Enquiry desk</h3><p>Presentation preview. Entries stay on this screen.</p><label>Your name<input name="name" autocomplete="name" required maxlength="120"></label><label>Email address<input name="email" type="email" required autocomplete="email" maxlength="254"></label><label>Area of interest<select name="interest" required><option value="">Please select</option><option>Residential advisory</option><option>Commercial advisory</option><option>General enquiry</option></select></label><label>Your enquiry<textarea name="message" required rows="3" maxlength="3000"></textarea></label><button class="primary" disabled>Preview enquiry</button><p class="result" role="status"></p></form></section>'
+const marquee='<div class="marquee" aria-hidden="true"><div>'+('<span>Residential advisory <b>✧</b> Delhi NCR <b>✧</b> Commercial advisory <b>✧</b> </span>').repeat(4)+'</div></div>'
+const lookbook='<section class="dark pad browse-title">'+label('The collection')+'<h1>Property lookbook.</h1><p>'+studiesNote+'</p></section><section class="pad light"><div class="filters" aria-label="Filter sample properties">'+['All properties','Residential','Commercial'].map((t,i)=>'<button type="button" aria-pressed="'+(!i)+'">'+t+'</button>').join('')+'</div><div class="cards">'+properties.map(propertyCard).join('')+'</div></section>'
+export function page(which){
+ const home=which==='home'
+ const property=properties.find(p=>propertyPath(p)===which)
+ let content
+ if(home)content=hero+portfolio+practiceSequence()+firm+marquee+philosophy+leadership+contact
+ else if(property)content=propertyPage(property)
+ else if(which==='firm')content=firmPage(philosophy,leadership)
+ else if(which==='advisory')content=advisoryPage()
+ else if(which==='contact')content=contactPage(contact)
+ else content=lookbook
+ return '<div id="top" class="aps '+(home?'home':'browse')+'"><a class="skip" href="#main">Skip to content</a>'+header(which)+'<main id="main">'+content+'</main>'+((home||which==='portfolio')?properties.map(propertyDialog).join(''):'')+footer+'</div>'
+}
