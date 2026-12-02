@@ -21,20 +21,25 @@ export const properties = [
     features: ['Courtyard home', 'Open-air living', 'Stone finishes'],
   },
 ]
+export const slugOf = p => p.slug || p.name.toLowerCase().replaceAll(' ', '-')
+export const priceOf = p => p.price == null ? '' : new Intl.NumberFormat('en-IN', {style:'currency',currency:'INR',maximumFractionDigits:0}).format(p.price)
+export function saveButton(p) {
+  return `<button class="save-property" type="button" data-save="${slugOf(p)}" aria-label="Save ${p.name}" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></button>`
+}
 export function propertyCard(p) {
-  return `<article class="property-card" data-category="${p.type}">
-    <button type="button" data-property="${p.image}" aria-haspopup="dialog" aria-label="View sample property: ${p.name}">
-      <span class="property-photo"><img loading="lazy" src="/images/${p.image}.webp" alt="${p.alt}"><span class="open-icon" aria-hidden="true">+</span></span>
-      <span class="property-caption"><span>${p.type} concept</span><strong>${p.name}</strong><small>${p.brief}</small></span>
-    </button><a class="story-link" href="/properties/${p.name.toLowerCase().replaceAll(' ','-')}/">Read property story</a></article>`
+  return `<article class="property-card" data-category="${p.type}" data-price="${p.price ?? ''}" data-search="${[p.name,p.locality,p.city,p.type,...p.features].filter(Boolean).join(' ').toLowerCase()}">
+    <button type="button" data-property="${slugOf(p)}" aria-haspopup="dialog" aria-label="View property brief: ${p.name}">
+      <span class="property-photo"><img loading="lazy" src="/images/${p.image}.webp" alt="${p.alt}"><span class="photo-tag">${p.sample === false ? p.type : 'Concept study'}</span></span>
+      <span class="property-caption"><span>${p.type}</span><strong>${p.name}</strong><small>${[p.locality,priceOf(p)].filter(Boolean).join(' · ') || p.brief}</small></span>
+    </button>${saveButton(p)}<a class="story-link" href="/properties/${slugOf(p)}/">Explore property <span aria-hidden="true">↗</span></a></article>`
 }
 export function propertyDialog(p) {
-  return `<dialog class="dossier" id="dossier-${p.image}" aria-labelledby="title-${p.image}">
+  return `<dialog class="dossier" id="dossier-${slugOf(p)}" aria-labelledby="title-${slugOf(p)}">
     <div class="dossier-layout"><img src="/images/${p.image}.webp" loading="lazy" alt="${p.alt}">
-    <div class="dossier-copy"><p class="sample-label">Sample property · ${p.type}</p><h2 id="title-${p.image}">${p.name}</h2>
+    <div class="dossier-copy"><p class="sample-label">${p.sample === false ? 'Property' : 'Sample property'} · ${p.type}</p><h2 id="title-${slugOf(p)}">${p.name}</h2>
     <h3>${p.brief}</h3><p>${p.story}</p><ul>${p.features.map(x=>'<li>'+x+'</li>').join('')}</ul>
-    <small>Illustrative concept for review. Pricing, location and availability have not been supplied.</small>
-    <a class="under" href="/properties/${p.name.toLowerCase().replaceAll(' ','-')}/">Read the full property story</a></div></div>
+    <small>${p.sample === false ? [p.locality,priceOf(p),p.possession].filter(Boolean).join(' · ') : 'Illustrative study. Location, price and availability are unconfirmed.'}</small>
+    <a class="under" href="/properties/${slugOf(p)}/">Read the full property story</a></div></div>
     <button class="close-dossier" type="button" aria-label="Close property brief" autofocus>×</button></dialog>`
 }
 export function imageSelector() {

@@ -17,19 +17,107 @@ export function activate(root) {
     on(dialog,'click',e=>{if(e.target===dialog)dialog.close()})
     on(dialog,'close',()=>document.documentElement.classList.remove('viewing-property'))
   })
-  root.querySelectorAll('.filters button').forEach(btn=>on(btn,'click',()=>{
-    root.querySelectorAll('.filters button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)))
-    root.querySelectorAll('[data-category]').forEach(card=>card.hidden=btn.textContent!=='All properties'&&card.dataset.category!==btn.textContent)
-  }))
-  const form=find('form')
+  let saved = new Set()
+  try {
+    const stored = JSON.parse(localStorage.getItem('aps.saved') || '[]')
+    if (Array.isArray(stored)) saved = new Set(stored.filter(id => typeof id === 'string'))
+  } catch { /* Storage can be unavailable in a private browsing session. */ }
+  const saveButtons = [...root.querySelectorAll('[data-save]')]
+  const catalogue = find('.catalogue')
+  const search = catalogue?.querySelector('.finder')
+  const shortlist = find('[data-shortlist]')
+  function syncFilters() {
+    if (!catalogue) return
+    const params = new URLSearchParams(location.search)
+    for (const key of ['q','type','budget']) search.elements[key].value = params.get(key) || ''
+    shortlist.setAttribute('aria-pressed', String(params.get('saved') === '1'))
+    renderCollection()
+  }
+  function renderCollection() {
+    for (const button of saveButtons) {
+      const selected = saved.has(button.dataset.save)
+      button.setAttribute('aria-pressed', String(selected))
+    }
+    if (!catalogue) return
+    let count = 0
+    const { q, type, budget } = search.elements
+    for (const card of catalogue.querySelectorAll('[data-category]')) {
+      const { category, price, search: keywords } = card.dataset
+      const matches = keywords.includes(q.value.trim().toLowerCase()) &&
+        (!type.value || category === type.value) &&
+        (!budget.value || (price !== '' && Number(price) <= Number(budget.value))) &&
+        (shortlist.getAttribute('aria-pressed') !== 'true' || saved.has(card.querySelector('[data-save]').dataset.save))
+      card.hidden = !matches
+      if (matches) count++
+    }
+    find('.match-count').textContent = count + (count === 1 ? ' property' : ' properties')
+    find('.empty').hidden = count > 0
+    shortlist.textContent = 'Saved properties (' + saved.size + ')'
+  }
+  function applyFilters() {
+    const params = new URLSearchParams(new FormData(search))
+    for (const key of ['q','type','budget']) if (!params.get(key)) params.delete(key)
+    if (shortlist.getAttribute('aria-pressed') === 'true') params.set('saved','1')
+    history.pushState(null,'',location.pathname + (params.size ? '?' + params : ''))
+    renderCollection()
+  }
+  on(search,'submit',e=>{e.preventDefault();applyFilters()})
+  on(shortlist,'click',()=>{
+    shortlist.setAttribute('aria-pressed',String(shortlist.getAttribute('aria-pressed') !== 'true'))
+    applyFilters()
+  })
+  on(window,'popstate',syncFilters)
+  for (const button of saveButtons) on(button,'click',()=>{
+    const id = button.dataset.save
+    if (saved.has(id)) saved.delete(id)
+    else saved.add(id)
+    try { localStorage.setItem('aps.saved',JSON.stringify([...saved])) } catch {}
+    renderCollection()
+  })
+  if (catalogue) syncFilters()
+  else renderCollection()
+
+  const calculator = find('.loan-panel')
+  if (calculator) {
+    const money = new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0})
+    const recalculate = () => {
+      const fields = [...calculator.querySelectorAll('input')]
+      const valid = fields.every(input => input.value !== '' && input.validity.valid)
+      const [loan,annual,years] = fields.map(input => input.valueAsNumber)
+      const rate = annual / 1200
+      const months = years * 12
+      const emi = rate ? loan * rate / -Math.expm1(-months * Math.log1p(rate)) : loan / months
+      find('#emi-value').textContent = valid ? money.format(emi) : '—'
+      find('#interest-total').textContent = valid ? 'Total interest over ' + years + ' years · ' + money.format(Math.max(0,emi * months - loan)) : 'Enter a valid amount, rate and tenure.'
+    }
+    on(calculator,'input',recalculate)
+    recalculate()
+  }
+  const form=find('[data-enquiry]')
   if(form){
     const interest = new URLSearchParams(location.search).get('interest')
     if(interest==='residential'||interest==='commercial')form.elements.namedItem('interest').value=interest[0].toUpperCase()+interest.slice(1)+' advisory'
+    const property = new URLSearchParams(location.search).get('property')
+    if (property) form.elements.message.value = 'I am interested in ' + property + '. '
     form.querySelector('button').disabled=false
     on(form,'input',e=>{e.target.setCustomValidity('');find('.result').textContent=''})
     on(form,'submit',e=>{e.preventDefault()
       for(const key of ['name','message']){const input=form.elements.namedItem(key);if(!input.value.trim()){input.setCustomValidity('Please enter '+(key==='name'?'your name':'your enquiry')+'.');input.reportValidity();return}}
-      find('.result').textContent='Preview complete. Your enquiry passed validation. No message was sent or saved.'
+      const data = new FormData(form)
+      const brief = ['APS Group | Property enquiry',data.get('name'),data.get('email'),data.get('interest'),'',data.get('message')].join('\n')
+      if (form.dataset.inbox) {
+        const subject = encodeURIComponent('APS Group · ' + data.get('interest'))
+        location.href = 'mailto:' + form.dataset.inbox + '?subject=' + subject + '&body=' + encodeURIComponent(brief)
+        find('.result').textContent = 'Continue in your email app to send the enquiry.'
+        return
+      }
+      const url = URL.createObjectURL(new Blob([brief],{type:'text/plain;charset=utf-8'}))
+      const download = document.createElement('a')
+      download.href = url
+      download.download = 'aps-property-brief.txt'
+      download.click()
+      setTimeout(()=>URL.revokeObjectURL(url),1000)
+      find('.result').textContent='Your brief is ready to share. Download requested.'
     })
   }
   let practiceObserver

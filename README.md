@@ -1,25 +1,28 @@
-# APS Group showcase
+# APS Group · Delhi NCR real estate
 
-This branch contains the complete private client presentation, including the original architectural images and the generated site. The preview is at https://aps-group-advisory.aquatichelix32.chatgpt.site.
+A responsive, static property collection and buyer guide for APS Group, powered by Lionvest Realty Pvt. Ltd. and Teravaas Realty.
 
-## Run locally
+## Local development
 
-Use Node 18+ and Python 3. No package installation, API key or database is required. Run `npm run dev` and open http://localhost:4173. Re-run `npm run build` after source edits and refresh the browser. To serve an existing build, run `npm run preview`.
+With Node 18+ and Python 3, run `npm run dev` and open http://localhost:4173. Rebuild after editing source. `npm run build` generates the nine current pages and hashed browser assets in `dist/`. `npm run preview` serves the existing build. Commit regenerated output alongside source changes.
 
-## Project map
+## Add properties
 
-- `src/aps/pages.mjs` contains the page shell, home sections and metadata.
-- `src/aps/editorial.mjs` and `collection.mjs` contain the advisory chapters, property briefs and gallery.
-- `src/aps/motion.mjs` and `interactions.mjs` implement slideshow playback, motion preferences, navigation, filters, property dialogs and enquiry validation.
-- `public/` contains the APS wordmark, styles and three original WebP architecture studies.
-- `scripts/preview.mjs` generates eight HTML pages and content-hashed browser assets in `dist/`.
-- `src/routes/` and `src/aps/Presentation.tsx` contain optional TanStack file-route adapters. The running site uses static HTML. The original TanStack Start starter and pinned lockfile were never supplied. Integrate the adapters with that starter once provided.
-- `.openai/hosting.json` identifies the existing private APS preview. Treat changes to this configuration and deployment as separate from local development.
+Edit the trusted editorial data in `src/aps/collection.mjs`. Keep a stable, unique URL-safe `slug` on each new entry. Supply the existing required fields (name, type, image, alt, brief, story and features), and place the matching WebP in `public/images/`. The type currently supports Residential or Commercial. Omit unconfirmed details. Use plain text and HTML-escape special characters in editorial content.
 
-## Pages and content boundaries
+| Optional field | Value |
+| --- | --- |
+| sample | Defaults to an illustrative concept. Set to false only for a confirmed listing. |
+| price | Number in rupees. Properties without prices are excluded from capped budget searches. |
+| locality, city | Searchable locality and city names. |
+| configuration, carpetArea | Bedroom or office configuration and measured carpet area with unit. |
+| possession, rera | Confirmed possession details and applicable project-phase registration number. |
+| notes | Array of viewing notes, each a title and body pair. |
 
-The eight routes are home, firm, advisory, portfolio, contact and the three stories under `/properties/`: poolside-villa, city-workspace and courtyard-residence. Keep samples labelled, business contact details provisional, and the required partner credit intact. The enquiry preview validates in the browser. Do not introduce delivery, persistence, staff accounts or invented listings.
+The static build generates detail URLs from the collection. The files under `src/routes/` are optional TanStack adapters for the existing routes. The runnable site has no framework dependency.
 
-## Review checklist
+## Buyer experience
 
-Build from source. Check the eight pages at phone and desktop widths. Verify automatic and manual hero playback, pause, reduced motion, mobile navigation, filters, dialogs and enquiry validation. Confirm unique page titles and sharing descriptions. Include the source and its regenerated static output in the same change.
+The search URL preserves filters and can be shared. Saved properties are stored on the current device. The buyer guide contains a monthly reducing-balance EMI estimate and links to NCR state RERA authorities. The property enquiry downloads a plain-text brief in the browser. It does not send contact details or create a sales lead.
+
+Before a public sales launch, confirm listing details, imagery rights, business contact channels and applicable disclosures with the operator. To enable email enquiries, set `advisoryEmail` in `src/aps/pages.mjs` to the verified inbox and rebuild. The form then prepares an email in the visitor’s mail app for review and sending. The existing private Site configuration is in `.openai/hosting.json`; deployment is separate from building the GitHub branch.

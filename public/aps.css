@@ -26,3 +26,58 @@ nav [aria-current="page"]{text-decoration:underline;text-underline-offset:7px}.t
 @media(max-width:380px){.hero .hero-foot{gap:5px;left:4vw;right:4vw}.hero .slides{gap:4px}.slides .counter{margin-right:3px}.hero .frame-caption{max-width:90px}}
 @media(prefers-reduced-motion:reduce){.gallery-frame{transition:none}}
 .slides .playback{font-size:0;display:grid;place-items:center}.playback::before{content:"";width:7px;height:11px;border-inline:2px solid currentColor;box-sizing:border-box}.playback[aria-label="Play slideshow"]::before{height:0;width:0;border:5px solid transparent;border-left:8px solid currentColor;border-right:0}
+
+/* A warm, editorial frame for the architectural collection. */
+:root{--paper:#f8f6ef;--ink:#26372e;--pine:#19372d;--gold:#ecd1a2;--rule:#d5d4c6}
+header{position:relative;height:76px;background:var(--paper);color:var(--pine);border-bottom:1px solid var(--rule)}
+header .mark{color:#997c48}.brand{letter-spacing:.06em}header .nav-enquire,.search-action,.contact .primary{background:var(--pine);color:#fffdf6;border:0}
+header .nav-enquire{border-radius:30px;padding:10px 24px}.menu-toggle{border-color:var(--rule);background:transparent}
+.home .hero{height:clamp(500px,68svh,790px);min-height:0;align-items:center}
+.home .hero-content{margin:0 7vw 26px}.home .hero h1{font-size:clamp(76px,8.3vw,138px);line-height:.94;margin:22px 0 26px}
+.home .hero .eyebrow,.property-caption>span,.light .eyebrow,.chapter-label{font:600 11px/1.5 Arial,sans-serif;text-transform:uppercase;letter-spacing:.17em}
+.home .hero-shade{background:linear-gradient(90deg,#10251eac,transparent 78%),linear-gradient(0deg,#101c1760,transparent 35%)}
+.hero-link{display:inline-flex;align-items:center;gap:22px;padding:10px 0 7px;border-bottom:1px solid #e9d8bb;color:#fffaf2;font-weight:600;font-size:15px}
+.hero .hero-foot{left:auto;right:6vw;bottom:24px;min-height:40px;border:0}.hero-foot .play-meter{top:auto;bottom:-6px}
+.home-finder{background:#eae9dd;padding:0 7vw;border-bottom:1px solid var(--rule)}
+.finder{display:grid;grid-template-columns:1.45fr 1fr 1fr auto;align-items:center;gap:24px;margin:0;padding:24px 0}
+.finder label,.loan-fields label{display:grid;gap:6px;color:#47564b;font-size:12px;font-weight:600}
+.finder label+label{padding-left:22px;border-left:1px solid #bdc1b4}
+.finder input,.finder select,.loan-fields input{min-width:0;width:100%;color:var(--ink);font-size:16px;background:transparent;border:none;padding:5px 0}
+.finder input::placeholder{color:#536057}
+.search-action{display:inline-flex;align-items:center;justify-content:center;gap:20px;padding:14px 20px;border-radius:5px;font-weight:600}
+.search-action span,.hero-link span,.story-link span{transition:transform .22s}
+.search-action:hover span,.hero-link:hover span,.story-link:hover span{transform:translate(2px,-2px)}
+.catalogue{padding-top:32px}.catalogue .finder{border-bottom:1px solid var(--rule)}
+.catalogue-tools{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:24px 0;font-size:14px}.match-count{margin-right:auto}
+.catalogue-tools button,.registry a{border:1px solid #b7beae;border-radius:30px;background:transparent;padding:8px 16px;color:var(--ink)}
+.catalogue-tools button[aria-pressed=true]{background:var(--pine);color:#fff}.catalogue-tools a,.empty a{text-decoration:underline;text-underline-offset:4px}
+.property-card{position:relative}.property-photo{border-radius:4px}.property-photo img{aspect-ratio:5/5.3}
+.property-card .save-property,.save-property{position:absolute;top:14px;right:14px;width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;background:#faf9f1;color:var(--pine)}
+.save-property svg{width:17px;fill:transparent;stroke:currentColor;stroke-width:1.6}.save-property[aria-pressed=true] svg{fill:currentColor}
+.photo-tag{position:absolute;left:14px;bottom:14px;border-radius:3px;background:#172c24e8;color:white;padding:5px 10px;font-size:12px}
+.story-link{display:inline-flex;gap:8px}.property-story aside{position:relative}.facts div{display:flex;justify-content:space-between;gap:16px;border-bottom:1px solid var(--rule);padding:7px 0}.facts dd{margin:0}
+.lead .under{display:inline-flex;margin-top:15px}.registry{display:flex;flex-wrap:wrap;gap:10px}.registry a:hover{background:#eae9dd}
+.calculator{background:#e7eadf;display:grid;grid-template-columns:.85fr 1.15fr;gap:7vw;align-items:center}.calculator p{max-width:48ch}
+.loan-panel{padding:clamp(20px,3vw,48px);background:var(--paper);border-radius:6px}.loan-fields{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px}.loan-fields input{border-bottom:1px solid #869384}.estimate{display:grid;gap:5px;margin-top:28px;padding:24px;background:var(--pine);border-radius:4px;color:#fff}.estimate strong{font:clamp(36px,4vw,64px) Georgia,serif}.estimate small{color:#e1e6db}
+.chapter-cover{min-height:310px;padding-top:64px}
+@media(prefers-reduced-motion:no-preference){
+  header nav a:not(.nav-enquire){background:linear-gradient(currentColor,currentColor) left bottom / 0 1px no-repeat;transition:background-size .25s}
+  header nav a:not(.nav-enquire):hover{background-size:100% 1px;text-decoration:none}
+  .home-finder .finder,.hero-link{animation:opening .7s .18s backwards}
+  .question-list details[open]>p{animation:opening .28s ease-out}
+  .save-property[aria-pressed=true] svg{animation:bookmark .32s ease-out}
+  @keyframes bookmark{50%{transform:translateY(-2px) scale(1.12)}}
+}
+@media(max-width:800px){
+ header{height:66px}nav.open{color:var(--paper)}nav.open .nav-enquire{border:1px solid #a3ac9b}
+ .finder{grid-template-columns:1fr 1fr;gap:16px}.finder label+label{border:0;padding:0}.finder label{border-bottom:1px solid var(--rule)!important}
+ .calculator{grid-template-columns:1fr}.home .hero{height:520px}.hero .hero-foot{bottom:20px}
+}
+@media(max-width:520px){
+ .home .hero{height:460px}.home .hero-content{margin:0 6vw 25px}.home .hero h1{font-size:76px}
+ .home .hero-shade{background:linear-gradient(90deg,#14241dbd,#14241d19),linear-gradient(0deg,#11251b75,transparent 40%)}
+ .hero .hero-foot{left:6vw;right:6vw;justify-content:space-between}.frame-caption{font-size:14px}
+ .finder{gap:14px}.finder label:first-child,.search-action{grid-column:1/-1}.home-finder{padding-inline:6vw}
+ .loan-fields{grid-template-columns:1fr 1fr}.loan-fields label:first-child{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

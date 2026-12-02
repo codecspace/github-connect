@@ -1,4 +1,4 @@
-import { properties } from './collection.mjs'
+import { properties, slugOf, saveButton, priceOf } from './collection.mjs'
 
 export const practices = [
   {id:'residential', name:'Residential', image:'detail', heading:'Start with daily life.', intro:'Before choosing a home, picture an ordinary day there. Where would you take your first call, dry the laundry or sit outside in the evening?', questions:[
@@ -10,7 +10,7 @@ export const practices = [
     ['A day on the floor','Sketch where teams gather, where calls happen and where uninterrupted work needs a door.'],
     ['Space over time','List the functions that need a fixed location and those that could move as a team grows.']]}
 ]
-export const propertyPath = p => 'properties/'+p.name.toLowerCase().replaceAll(' ','-')
+export const propertyPath = p => 'properties/'+slugOf(p)
 const notes = {
  residence:[['The threshold','The terrace is the hinge between the living room and the pool. A deep overhang gives that transition a sheltered edge.'],['An evening visit','Look at the water from inside after dark. Reflections and interior lighting can change the sense of privacy.']],
  commercial:[['The façade','The rhythm of the stone fins breaks down a long elevation. Inside, the spacing suggests a useful starting point for arranging work zones.'],['A working visit','Trace a visitor’s path to a meeting room. Consider whether they would pass through areas that need to remain quiet or private.']],
@@ -34,9 +34,9 @@ export function firmPage(philosophy,leadership){
 }
 export function propertyPage(p){
  const next=properties[(properties.indexOf(p)+1)%properties.length]
- return chapter('Sample property · '+p.type,p.name,p.brief,p.image)+
- `<section class="pad property-story"><div><a class="under" href="/portfolio/">All properties</a><h2>The brief</h2><p class="lede">${p.story}</p></div><aside><h3>At a glance</h3><ul>${p.features.map(x=>'<li>'+x+'</li>').join('')}</ul><small>Illustrative concept. Pricing, location and availability await confirmation.</small></aside></section>
- <section class="field-notes"><figure><img loading="lazy" alt="${escAttr(p.alt)}" src="/images/${p.image}.webp"><figcaption>Architectural detail · illustrative view</figcaption></figure><div><span class="chapter-label">Viewing notes</span>${notes[p.image].map(([t,s])=>`<h3>${t}</h3><p>${s}</p>`).join('')}<a class="under" href="/contact/?interest=${p.type.toLowerCase()}">Discuss a similar brief</a></div></section>
+ return chapter((p.sample === false ? 'Property · ' : 'Sample property · ')+p.type,p.name,p.brief,p.image)+
+ `<section class="pad property-story"><div><a class="under" href="/portfolio/">All properties</a><h2>The brief</h2><p class="lede">${p.story}</p></div><aside><h3>At a glance</h3>${saveButton(p)}<ul>${p.features.map(x=>'<li>'+x+'</li>').join('')}</ul><dl class="facts">${[['Locality',p.locality],['Price',priceOf(p)],['Configuration',p.configuration],['Carpet area',p.carpetArea],['Possession',p.possession],['RERA registration',p.rera]].filter(([,v])=>v).map(([k,v])=>`<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>${p.sample === false ? '' : '<small>Illustrative concept. Pricing, location and availability await confirmation.</small>'}</aside></section>
+ <section class="field-notes"><figure><img loading="lazy" alt="${escAttr(p.alt)}" src="/images/${p.image}.webp"><figcaption>Architectural detail · illustrative view</figcaption></figure><div><span class="chapter-label">Viewing notes</span>${(p.notes || notes[p.image] || []).map(([t,s])=>`<h3>${t}</h3><p>${s}</p>`).join('')}<a class="under" href="/contact/?interest=${p.type.toLowerCase()}&amp;property=${encodeURIComponent(p.name)}">Prepare a property enquiry</a></div></section>
  <a class="next-property" href="/${propertyPath(next)}/"><img alt="" src="/images/${next.image}.webp" loading="lazy"><span>Next property<strong>${next.name}</strong></span></a>`
 }
 export function contactPage(contact){
