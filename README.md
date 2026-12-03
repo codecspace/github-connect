@@ -1,28 +1,9 @@
-# APS Group · Delhi NCR real estate
+# APS Group · Delhi NCR developer projects
 
-A responsive, static property collection and buyer guide for APS Group, powered by Lionvest Realty Pvt. Ltd. and Teravaas Realty.
+A private property-sales preview powered by Lionvest Realty Pvt. Ltd. and Teravaas Realty. To build, run `node scripts/preview.mjs` (or `npm run build` in the GitHub handoff). The static HTML, CSS and script in `dist/` have no runtime framework dependency.
 
-## Local development
+## Replace preview cards with approved inventory
 
-With Node 18+ and Python 3, run `npm run dev` and open http://localhost:4173. Rebuild after editing source. `npm run build` generates the nine current pages and hashed browser assets in `dist/`. `npm run preview` serves the existing build. Commit regenerated output alongside source changes.
+Edit `src/aps/collection.mjs`. Set `sample: false` only for projects APS is authorised to market. Use a stable lowercase URL slug (letters, digits and hyphens); include project name, developer, locality/sector, city, Residential or Commercial type, description and features. Put the licensed WebP in `public/images/` and set the image to its basename. Fill only confirmed fields: starting price as a number of rupees, configuration (e.g. 3 BHK), carpet area with units, stage (New launch, Under construction, Ready to move), possession and applicable project-phase RERA registration. Search matches project name, locality, developer and configuration. Budget and stage filters only appear when confirmed inventory supports them.
 
-## Add properties
-
-Edit the trusted editorial data in `src/aps/collection.mjs`. Keep a stable, unique URL-safe `slug` on each new entry. Supply the existing required fields (name, type, image, alt, brief, story and features), and place the matching WebP in `public/images/`. The type currently supports Residential or Commercial. Omit unconfirmed details. Use plain text and HTML-escape special characters in editorial content.
-
-| Optional field | Value |
-| --- | --- |
-| sample | Defaults to an illustrative concept. Set to false only for a confirmed listing. |
-| price | Number in rupees. Properties without prices are excluded from capped budget searches. |
-| locality, city | Searchable locality and city names. |
-| configuration, carpetArea | Bedroom or office configuration and measured carpet area with unit. |
-| possession, rera | Confirmed possession details and applicable project-phase registration number. |
-| notes | Array of viewing notes, each a title and body pair. |
-
-The static build generates detail URLs from the collection. The files under `src/routes/` are optional TanStack adapters for the existing routes. The runnable site has no framework dependency.
-
-## Buyer experience
-
-The search URL preserves filters and can be shared. Saved properties are stored on the current device. The buyer guide contains a monthly reducing-balance EMI estimate and links to NCR state RERA authorities. The property enquiry downloads a plain-text brief in the browser. It does not send contact details or create a sales lead.
-
-Before a public sales launch, confirm listing details, imagery rights, business contact channels and applicable disclosures with the operator. To enable email enquiries, set `advisoryEmail` in `src/aps/pages.mjs` to the verified inbox and rebuild. The form then prepares an email in the visitor’s mail app for review and sending. The existing private Site configuration is in `.openai/hosting.json`; deployment is separate from building the GitHub branch.
+The enquiry captures the selected project in a local text download. It sends and stores nothing. Confirm the APS sales destination before enabling a real lead form. No seller logins, rent/resale workflows, saved-property widget or EMI calculator are part of this pass. The existing `/advisory/` URL remains available, and the buyer checklist keeps the RERA register links.

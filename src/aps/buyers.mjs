@@ -1,10 +1,14 @@
+import { properties } from './collection.mjs'
 export function finder(compact = false) {
-  return `<form class="finder" action="/portfolio/" role="search">
-    <label>Project or locality<input type="search" name="q" placeholder="Search by name or area"></label>
-    <label>Property type<select name="type"><option value="">All property types</option><option>Residential</option><option>Commercial</option></select></label>
-    <label>Budget<select name="budget"><option value="">Any budget</option><option value="5000000">Up to ₹50 lakh</option><option value="10000000">Up to ₹1 crore</option><option value="20000000">Up to ₹2 crore</option><option value="50000000">Up to ₹5 crore</option></select></label>
-    <button class="search-action" type="submit">${compact ? 'Search collection' : 'Find properties'} <span aria-hidden="true">↗</span></button>
-  </form>`
+ const stages = ['New launch','Under construction','Ready to move'].filter(stage=>properties.some(p=>p.sample===false && p.status===stage))
+ const budgets = properties.some(p=>p.sample===false && Number.isFinite(p.price) && p.price>0)
+ return `<form class="project-finder" action="/portfolio/" role="search" aria-label="Find developer projects">
+ <label>Project, developer or locality<input type="search" name="q" placeholder="Project name, developer or sector" maxlength="100"></label>
+ <label>Project type<select name="type"><option value="">All project types</option><option>Residential</option><option>Commercial</option></select></label>
+ ${compact && stages.length ? `<label>Project stage<select name="stage"><option value="">All stages</option>${stages.map(s=>'<option>'+s+'</option>').join('')}</select></label>`:''}
+ ${compact && budgets ? '<label>Maximum budget<select name="budget"><option value="">Any budget</option><option value="10000000">₹1 Cr</option><option value="20000000">₹2 Cr</option><option value="50000000">₹5 Cr</option><option value="100000000">₹10 Cr</option></select></label>':''}
+ <button class="search-action" type="submit">${compact ? 'Apply filters' : 'Search projects'} <span aria-hidden="true">↗</span></button>
+ </form>`
 }
 const chapters = [
   ['Build your budget', 'Start with the full cost', 'Ask for an itemised cost sheet covering the base price, parking, maintenance deposits, applicable taxes, stamp duty and registration. Set aside cash for costs outside the loan.'],
@@ -14,10 +18,5 @@ const chapters = [
 ]
 export function buyerGuide(){
   return `<section class="chapter-cover"><img src="/images/detail.webp" alt=""><div><span class="chapter-label">Delhi NCR · Buyer resources</span><h1>The buyer’s guide.</h1><p>From your first shortlist to the questions worth asking before you sign.</p></div></section>
-  <section class="pad practice-detail"><div><span class="chapter-label">Before a site visit</span><h2>Buyer checklist.</h2><p>Keep these questions with your shortlist.</p></div><div class="question-list">${chapters.map(([title,sub,body],i)=>`<details ${i === 0 ? 'open' : ''}><summary>${title}</summary><p><strong>${sub}.</strong> ${body}</p></details>`).join('')}<h3>Official RERA registers</h3><div class="registry"><a href="https://rera.delhi.gov.in/">Delhi ↗</a><a href="https://haryanarera.gov.in/">Haryana ↗</a><a href="https://www.up-rera.in/projects">Uttar Pradesh ↗</a></div></div></section>
-  <section class="pad calculator" id="emi"><div><span class="chapter-label">Home finance</span><h2>Estimate your EMI.</h2><p>Explore a fixed-rate, monthly reducing-balance loan. Your lender’s rate, fees and repayment schedule may differ.</p></div><div class="loan-panel"><div class="loan-fields">
-  <label>Loan amount (₹)<input id="principal" type="number" min="1" max="10000000000" step="1" value="5000000"></label>
-  <label>Annual interest (%)<input id="rate" type="number" min="0" max="40" step="any" value="8.5"></label>
-  <label>Tenure (years)<input id="years" type="number" min="1" max="40" value="20"></label></div>
-  <div class="estimate" aria-live="polite"><span>Estimated monthly EMI</span><strong id="emi-value">₹43,391</strong><small id="interest-total">Total interest over 20 years · ₹54,13,879</small></div></div></section>`
+  <section class="pad practice-detail"><div><span class="chapter-label">Before a site visit</span><h2>Buyer checklist.</h2><p>Keep these questions with your shortlist.</p></div><div class="question-list">${chapters.map(([title,sub,body],i)=>`<details ${i === 0 ? 'open' : ''}><summary>${title}</summary><p><strong>${sub}.</strong> ${body}</p></details>`).join('')}<h3>Official RERA registers</h3><div class="registry"><a href="https://rera.delhi.gov.in/">Delhi ↗</a><a href="https://haryanarera.gov.in/">Haryana ↗</a><a href="https://www.up-rera.in/projects">Uttar Pradesh ↗</a></div></div></section>`
 }
